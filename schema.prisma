@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  USER
+}
+
+enum AudioSource {
+  MANUAL
+  ROBLOX_CREATOR_STORE
+}
+
+enum AudioStatus {
+  PENDING
+  VERIFIED
+  RESTRICTED
+  UNAVAILABLE
+  UNKNOWN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Audio {
+  id             String       @id @default(cuid())
+  assetId        String       @unique
+  name           String
+  creatorName    String?
+  category       String?
+  source         AudioSource  @default(MANUAL)
+  status         AudioStatus  @default(UNKNOWN)
+  sourceUrl      String?
+  permissionNote String?
+  verifiedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([name])
+  @@index([category])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String
+  target    String?
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+}
